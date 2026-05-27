@@ -194,9 +194,7 @@ const updatePrescription = async (req, res) => {
             }
         });
 
-        // Add updatedAt timestamp
-        updateData.updatedAt = new Date();
-
+        // Note: updatedAt is handled automatically by Mongoose `timestamps: true`
         const updatedPrescription = await Prescription.findByIdAndUpdate(
             id,
             updateData,

@@ -103,7 +103,7 @@ const createDoctor = async (req, res) => {
       specialization: specialization.trim(),
       availableSlots,
       experience: experience.trim(),
-      rating: rating || 5.0,
+      rating: rating !== undefined ? rating : 5.0,
       image: image?.trim() || '',
       bio: bio.trim()
     });
@@ -147,17 +147,12 @@ const createDoctor = async (req, res) => {
 // READ all doctors
 const getDoctors = async (req, res) => {
   try {
-    const doctors = await Doctor.find();
+    const doctors = await Doctor.find().sort({ createdAt: -1 });
 
-    if (!doctors || doctors.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'No doctors found'
-      });
-    }
-
+    // Empty list is a valid result, not an error.
     res.status(200).json({
       success: true,
+      count: doctors.length,
       data: doctors
     });
 
@@ -200,10 +195,16 @@ const updateDoctor = async (req, res) => {
   try {
     const { id } = req.params;
 
+    // Email and rating need light normalization to match how createDoctor stores them
+    const updateData = { ...req.body };
+    if (typeof updateData.email === 'string') {
+      updateData.email = updateData.email.toLowerCase().trim();
+    }
+
     const updatedDoctor = await Doctor.findByIdAndUpdate(
       id,
-      req.body,
-      { new: true }
+      updateData,
+      { new: true, runValidators: true }
     );
 
     if (!updatedDoctor) {
@@ -219,6 +220,25 @@ const updateDoctor = async (req, res) => {
     });
 
   } catch (err) {
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation error',
+        errors: Object.values(err.errors).map(e => e.message)
+      });
+    }
+    if (err.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid doctor id'
+      });
+    }
+    if (err.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: 'A doctor with this email already exists'
+      });
+    }
     res.status(500).json({
       success: false,
       message: err.message

@@ -18,7 +18,7 @@ router.post('/prescriptions',verifyToken,verifyAdmin, createPrescription);
 router.get('/prescriptions/patient/:patientId',verifyToken, getPrescriptionsByPatient);
 
 // Get prescriptions by doctor ID
-router.get('/prescriptions/doctor/:doctorId', getPrescriptionsByDoctor);
+router.get('/prescriptions/doctor/:doctorId', verifyToken, getPrescriptionsByDoctor);
 
 // Get single prescription by ID
 router.get('/prescriptions/:id',verifyToken, getPrescriptionById);

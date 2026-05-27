@@ -1,6 +1,6 @@
 const { Schema, model } = require('mongoose');
 
-const applicationSchema = new Schema({
+const appointmentSchema = new Schema({
     doctorId: {
         type: String,
         required: true
@@ -39,7 +39,7 @@ const applicationSchema = new Schema({
     },
 });
 
-const AppointmentModel = model('Appointment', applicationSchema);
+const AppointmentModel = model('Appointment', appointmentSchema);
 
 
 
