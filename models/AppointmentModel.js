@@ -36,7 +36,7 @@ const STATUS_TRANSITIONS = {
     no_show: []
 };
 
-const applicationSchema = new Schema(
+const appointmentSchema = new Schema(
     {
         doctorId: {
             type: String,
@@ -123,10 +123,10 @@ const applicationSchema = new Schema(
     { timestamps: true }
 );
 
-applicationSchema.index({ doctorId: 1, appointmentDate: 1, appointmentTime: 1 });
-applicationSchema.index({ doctorId: 1, status: 1 });
+appointmentSchema.index({ doctorId: 1, appointmentDate: 1, appointmentTime: 1 });
+appointmentSchema.index({ doctorId: 1, status: 1 });
 
-const AppointmentModel = model('Appointment', applicationSchema);
+const AppointmentModel = model('Appointment', appointmentSchema);
 
 module.exports = AppointmentModel;
 module.exports.APPOINTMENT_STATUSES = APPOINTMENT_STATUSES;
