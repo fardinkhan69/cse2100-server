@@ -72,17 +72,9 @@ const prescriptionSchema = new Schema({
     followUpDate: {
         type: String, // Optional follow-up date
         maxlength: 50
-    },
-    createdAt: {
-        type: Date,
-        default: Date.now
-    },
-    updatedAt: {
-        type: Date,
-        default: Date.now
     }
 }, {
-    timestamps: true
+    timestamps: true // adds createdAt and updatedAt automatically
 });
 
 // Index for faster queries

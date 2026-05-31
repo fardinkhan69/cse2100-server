@@ -88,7 +88,7 @@ const getAppointments = async (req, res) => {
     try {
         const { email, doctorId, status } = req.query;
         const filter = {};
-        if (email) filter.userEmail = email;
+        if (email) filter.userEmail = String(email).toLowerCase();
         if (doctorId) filter.doctorId = doctorId;
         if (status) filter.status = status;
 
