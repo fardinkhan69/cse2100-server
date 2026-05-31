@@ -6,8 +6,12 @@ const appointmentsRoutes = require('./routes/appointmentRoutes');
 const doctorRoutes = require('./routes/doctorsRoutes');
 const prescriptionRoutes = require('./routes/prescriptionRoutes');
 const jwtTokenRoute = require('./routes/jwtTokenRoute');
+const patientRoutes = require('./routes/patientRoutes');
+const serviceRoutes = require('./routes/serviceRoutes');
+const billingRoutes = require('./routes/billingRoutes');
 
 const connectDB = require('./config/db');
+const { startAppointmentJobs } = require('./jobs/appointmentJobs');
 
 const port = process.env.PORT || 5000;
 
@@ -31,12 +35,17 @@ app.use('/', appointmentsRoutes);
 app.use('/', doctorRoutes);
 app.use('/', prescriptionRoutes);
 app.use('/',jwtTokenRoute);
+app.use('/', patientRoutes);
+app.use('/', serviceRoutes);
+app.use('/', billingRoutes);
 
 
 
 // Connect to database and start server
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
+    // Start scheduled appointment maintenance (no-show + reminder flags)
+    startAppointmentJobs();
 });
 
 
