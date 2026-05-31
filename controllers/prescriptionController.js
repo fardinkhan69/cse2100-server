@@ -1,5 +1,7 @@
 const Prescription = require('../models/PrescriptionModel');
 const Appointment = require('../models/AppointmentModel');
+const notifications = require('../services/notificationService');
+const { dispenseForPrescription } = require('../services/inventoryService');
 
 // CREATE prescription
 const createPrescription = async (req, res) => {
@@ -77,10 +79,23 @@ const createPrescription = async (req, res) => {
 
         await newPrescription.save();
 
+        // Notify the patient that their prescription is ready
+        notifications.onPrescriptionCreated(newPrescription);
+
+        // Optionally auto-create dispense records against pharmacy inventory
+        let dispenseReport;
+        if (req.body.autoDispense) {
+            dispenseReport = await dispenseForPrescription(
+                newPrescription,
+                req.decoded?.email
+            );
+        }
+
         res.status(201).json({
             success: true,
             message: 'Prescription created successfully',
-            data: newPrescription
+            data: newPrescription,
+            ...(dispenseReport ? { dispenseReport } : {})
         });
 
     } catch (err) {

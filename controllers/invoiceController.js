@@ -1,6 +1,7 @@
 const Invoice = require('../models/InvoiceModel');
 const { sendSuccess, sendError } = require('../utils/response');
 const { streamInvoicePdf } = require('../utils/pdfGenerator');
+const notifications = require('../services/notificationService');
 
 // POST /invoices
 const createInvoice = async (req, res) => {
@@ -9,6 +10,11 @@ const createInvoice = async (req, res) => {
         invoice.invoiceNumber = await Invoice.generateInvoiceNumber();
         invoice.computeTotals();
         await invoice.save();
+
+        // Notify patient if an issued invoice has an outstanding balance
+        if (invoice.status === 'issued' && invoice.dueAmount > 0) {
+            notifications.onPaymentDue(invoice);
+        }
 
         return sendSuccess(res, invoice, {
             statusCode: 201,

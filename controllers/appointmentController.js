@@ -4,6 +4,7 @@ const Doctor = require('../models/DoctorsModel');
 const mongoose = require('mongoose');
 const { sendSuccess, sendError } = require('../utils/response');
 const { dayRange } = require('../utils/datetime');
+const notifications = require('../services/notificationService');
 
 // Statuses that still occupy a slot (i.e. block re-booking)
 const ACTIVE_STATUSES = ['scheduled', 'confirmed', 'checked_in', 'in_progress', 'completed'];
@@ -74,6 +75,10 @@ const createAppointments = async (req, res) => {
         }
 
         await appointment.save();
+
+        // Fire-and-forget: notify doctor + patient
+        notifications.onAppointmentBooked(appointment);
+
         return sendSuccess(res, appointment, {
             statusCode: 201,
             message: 'Appointment created successfully'
@@ -186,6 +191,12 @@ const updateAppointmentStatus = async (req, res) => {
 
         appointment.status = status;
         await appointment.save();
+
+        // Notify on confirmation
+        if (status === 'confirmed') {
+            notifications.onAppointmentConfirmed(appointment);
+        }
+
         return sendSuccess(res, appointment, { message: `Status updated to '${status}'` });
     } catch (err) {
         return sendError(res, err.message);
@@ -334,6 +345,9 @@ const cancelAppointment = async (req, res) => {
         appointment.cancellationReason = cancellationReason;
         appointment.cancelledBy = cancelledBy;
         await appointment.save();
+
+        // Notify patient + doctor of cancellation
+        notifications.onAppointmentCancelled(appointment);
 
         return sendSuccess(res, appointment, { message: 'Appointment cancelled' });
     } catch (err) {
