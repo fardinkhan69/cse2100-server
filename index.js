@@ -3,10 +3,14 @@ const cors = require('cors');
 require('dotenv').config();
 
 const connectDB = require('./config/db');
+const { startAppointmentJobs } = require('./jobs/appointmentJobs');
 const appointmentsRoutes = require('./routes/appointmentRoutes');
 const doctorRoutes = require('./routes/doctorsRoutes');
 const prescriptionRoutes = require('./routes/prescriptionRoutes');
 const jwtTokenRoute = require('./routes/jwtTokenRoute');
+const patientRoutes = require('./routes/patientRoutes');
+const serviceRoutes = require('./routes/serviceRoutes');
+const billingRoutes = require('./routes/billingRoutes');
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -39,6 +43,9 @@ app.use('/', appointmentsRoutes);
 app.use('/', doctorRoutes);
 app.use('/', prescriptionRoutes);
 app.use('/', jwtTokenRoute);
+app.use('/', patientRoutes);
+app.use('/', serviceRoutes);
+app.use('/', billingRoutes);
 
 // 404 handler - any request that didn't match a route lands here
 app.use((req, res) => {
@@ -64,6 +71,8 @@ app.use((err, _req, res, _next) => {
 if (require.main === module) {
     app.listen(port, () => {
         console.log(`Server is running on port ${port}`);
+        // Start scheduled appointment maintenance (no-show + reminder flags)
+        startAppointmentJobs();
     });
 }
 
