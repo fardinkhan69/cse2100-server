@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const { createDoctor, getDoctors, getDoctorById, updateDoctor, deleteDoctor, checkAdminStatus } = require('../controllers/doctorsController');
 const verifyToken = require('../middlewares/verifytoken.middleware');
-const verifyAdmin = require('../middlewares/verifyAdmin.middleware');
+const checkRole = require('../middlewares/checkRole.middleware');
+const auditLog = require('../middlewares/auditLog.middleware');
 
-// Create doctor
+// Create doctor (public registration - kept open to avoid an admin bootstrap deadlock)
 router.post('/doctors', createDoctor);
 
 // Get all doctors
@@ -16,10 +17,10 @@ router.get('/doctors/admin/:email', verifyToken, checkAdminStatus);
 // Get single doctor
 router.get('/doctors/:id', getDoctorById);
 
-// Update doctor
-router.put('/doctors/:id',verifyToken,verifyAdmin, updateDoctor);
+// Update doctor (admins & doctors); audited
+router.put('/doctors/:id', verifyToken, auditLog('doctor'), checkRole(['admin', 'doctor']), updateDoctor);
 
-// Delete doctor
-router.delete('/doctors/:id', verifyToken,verifyAdmin,deleteDoctor);
+// Delete doctor (admins only); audited
+router.delete('/doctors/:id', verifyToken, auditLog('doctor'), checkRole(['admin']), deleteDoctor);
 
 module.exports = router;

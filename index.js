@@ -9,6 +9,10 @@ const jwtTokenRoute = require('./routes/jwtTokenRoute');
 const patientRoutes = require('./routes/patientRoutes');
 const serviceRoutes = require('./routes/serviceRoutes');
 const billingRoutes = require('./routes/billingRoutes');
+const staffRoutes = require('./routes/staffRoutes');
+const pharmacyRoutes = require('./routes/pharmacyRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
 
 const connectDB = require('./config/db');
 const { startAppointmentJobs } = require('./jobs/appointmentJobs');
@@ -38,6 +42,10 @@ app.use('/',jwtTokenRoute);
 app.use('/', patientRoutes);
 app.use('/', serviceRoutes);
 app.use('/', billingRoutes);
+app.use('/', staffRoutes);
+app.use('/', pharmacyRoutes);
+app.use('/', notificationRoutes);
+app.use('/', analyticsRoutes);
 
 
 

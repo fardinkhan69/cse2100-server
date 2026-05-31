@@ -1,6 +1,7 @@
 const cron = require('node-cron');
 const Appointment = require('../models/AppointmentModel');
 const { parseAppointmentDateTime } = require('../utils/datetime');
+const notifications = require('../services/notificationService');
 
 const NO_SHOW_GRACE_MINUTES = 30;
 const MINUTE = 60 * 1000;
@@ -57,6 +58,7 @@ const flagReminders = async () => {
             appt.reminders.sent24h = true;
             appt.reminderSent = true;
             changed = true;
+            notifications.onAppointmentReminder(appt, '24h');
         }
 
         // 1h reminder window: within the last hour before the appointment
@@ -64,6 +66,7 @@ const flagReminders = async () => {
             appt.reminders.sent1h = true;
             appt.reminderSent = true;
             changed = true;
+            notifications.onAppointmentReminder(appt, '1h');
         }
 
         if (changed) {
